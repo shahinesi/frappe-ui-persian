@@ -19,7 +19,8 @@
               v-html="config.prefix"
               class="size-4 table"
             />
-            {{ formatValue(config.value, 1, true) }}{{ config.suffix }}
+            {{ formatValue(config.value, 1, true)
+            }}{{ formatSuffix(config.suffix) }}
           </div>
         </slot>
         <slot name="delta" v-bind="{ formatValue }">
@@ -41,7 +42,7 @@
             </span>
             <span>
               {{ config.deltaPrefix }}{{ formatValue(config.delta, 1, true)
-              }}{{ config.deltaSuffix }}
+              }}{{ formatSuffix(config.deltaSuffix) }}
             </span>
           </div>
         </slot>
@@ -51,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { formatValue } from './helpers'
+import { formatSuffix, formatValue } from './helpers'
 import { NumberChartConfig } from './types'
 
 defineProps<{ config: NumberChartConfig }>()

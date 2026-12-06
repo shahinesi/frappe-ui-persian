@@ -45,3 +45,47 @@ describe('legacy NumberChart direction', () => {
     delta().should('have.css', 'align-self', 'auto')
   })
 })
+
+describe('locale-aware NumberChart suffixes', () => {
+  afterEach(() => {
+    document.documentElement.lang = ''
+  })
+
+  it('uses the Persian percent sign without changing the numeric value', () => {
+    document.documentElement.lang = 'fa-IR'
+
+    cy.mount(NumberChart, {
+      props: {
+        config: {
+          title: 'درصد تحقق SLA',
+          value: 0,
+          suffix: '%',
+          delta: 1,
+          deltaSuffix: '%',
+        },
+      },
+    })
+
+    value().should('have.text', '0٪')
+    delta().should('contain.text', '1٪')
+  })
+
+  it('keeps the English percent sign in English locale', () => {
+    document.documentElement.lang = 'en-US'
+
+    cy.mount(NumberChart, {
+      props: {
+        config: {
+          title: 'SLA Fulfilled',
+          value: 0,
+          suffix: '%',
+          delta: 1,
+          deltaSuffix: '%',
+        },
+      },
+    })
+
+    value().should('have.text', '0%')
+    delta().should('contain.text', '1%')
+  })
+})

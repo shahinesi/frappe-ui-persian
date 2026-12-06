@@ -1,5 +1,5 @@
 import { getTitleOptions } from './eChartOptions'
-import { formatValue } from './helpers'
+import { formatPercentage, formatValue } from './helpers'
 import { DonutChartConfig } from './types'
 
 export default function useDonutChartOptions(config: DonutChartConfig) {
@@ -71,7 +71,7 @@ export default function useDonutChartOptions(config: DonutChartConfig) {
           show: config.showInlineLabels,
           formatter: ({ value, name }: any) => {
             const percentage = total > 0 ? (value[1] / total) * 100 : 0
-            return `${name} (${percentage.toFixed(0)}%)`
+            return `${name} (${formatPercentage(percentage)})`
           },
         },
         emphasis: { scaleSize: 5 },
@@ -91,7 +91,7 @@ export default function useDonutChartOptions(config: DonutChartConfig) {
             const labelIndex = labels.indexOf(name)
             const percentage =
               total > 0 ? (values[labelIndex] / total) * 100 : 0
-            return `${name} (${percentage.toFixed(0)}%)`
+            return `${name} (${formatPercentage(percentage)})`
           },
           textStyle: {
             padding: [0, 0, 0, -5],
@@ -123,12 +123,12 @@ export default function useDonutChartOptions(config: DonutChartConfig) {
         const value = p.value[1]
         const percentage = total > 0 ? (value / total) * 100 : 0
         const formatted = isNaN(value) ? value : formatValue(value, 1, true)
-        const formattedPercentage = percentage.toFixed(0)
+        const formattedPercentage = formatPercentage(percentage)
         return `
           <div${dirAttr} class="flex items-center justify-between gap-5">
             <div>${p.name}</div>
             <div class="font-bold">
-              ${formatted} (${formattedPercentage}%)
+              ${formatted} (${formattedPercentage})
             </div>
           </div>
         `

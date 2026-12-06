@@ -1,5 +1,6 @@
 import { dayjs } from '#utils/dayjs'
 import { formatLocaleNumber } from '../../src/localization/localization'
+import { formatPercent } from '../../src/charts/format'
 import { resolveCalendar } from '../../src/localization/calendar'
 import {
   formatPersianDate,
@@ -12,6 +13,10 @@ export function formatLabel(name: string) {
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ')
+}
+
+export function formatPercentage(value: number) {
+  return formatPercent(value)
 }
 
 export function formatValue(value: number, precision = 0, shorten = false) {

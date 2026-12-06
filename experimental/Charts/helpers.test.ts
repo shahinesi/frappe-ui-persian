@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, describe, expect, it } from 'vitest'
-import { formatDate, formatValue } from './helpers'
+import { formatDate, formatPercentage, formatValue } from './helpers'
 
 afterEach(() => {
   document.documentElement.lang = ''
@@ -70,5 +70,22 @@ describe('experimental chart date localization', () => {
     expect(formatValue(1250)).toMatch(/1/)
     expect(formatValue(1250).replace(/[^0-9]/g, '')).toBe('1250')
     expect(formatValue(1250)).not.toMatch(/[۰-۹٠-٩]/)
+  })
+})
+
+describe('experimental chart percentage formatting', () => {
+  it('uses the shared Persian percentage formatter with ASCII digits', () => {
+    document.documentElement.lang = 'fa-IR'
+
+    const formatted = formatPercentage(12.6)
+
+    expect(formatted).toBe('13%')
+    expect(formatted).toMatch(/^[0-9%]+$/)
+  })
+
+  it('preserves the English percentage format', () => {
+    document.documentElement.lang = 'en-US'
+
+    expect(formatPercentage(12.6)).toBe('13%')
   })
 })

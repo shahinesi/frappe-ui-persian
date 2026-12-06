@@ -1,6 +1,12 @@
 /** @vitest-environment jsdom */
 import { afterEach, describe, expect, it } from 'vitest'
-import { formatDate, formatPercentage, formatValue } from './helpers'
+import {
+  formatDate,
+  formatPercentage,
+  formatSuffix,
+  formatValue,
+  getChartFontFamily,
+} from './helpers'
 
 afterEach(() => {
   document.documentElement.lang = ''
@@ -70,6 +76,16 @@ describe('experimental chart date localization', () => {
     expect(formatValue(1250)).toMatch(/1/)
     expect(formatValue(1250).replace(/[^0-9]/g, '')).toBe('1250')
     expect(formatValue(1250)).not.toMatch(/[۰-۹٠-٩]/)
+  })
+
+  it('uses the shared Persian chart font and percent suffix by locale', () => {
+    document.documentElement.lang = 'fa-IR'
+    expect(getChartFontFamily()).toContain('Vazirmatn')
+    expect(formatSuffix('%')).toBe('٪')
+
+    document.documentElement.lang = 'en-US'
+    expect(getChartFontFamily()).not.toContain('Vazirmatn')
+    expect(formatSuffix('%')).toBe('%')
   })
 })
 

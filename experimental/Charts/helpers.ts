@@ -1,6 +1,7 @@
 import { dayjs } from '#utils/dayjs'
 import { formatLocaleNumber } from '../../src/localization/localization'
 import { formatPercent } from '../../src/charts/format'
+import { getChartFontFamily } from '../../src/charts/measureText'
 import { resolveCalendar } from '../../src/localization/calendar'
 import {
   formatPersianDate,
@@ -17,6 +18,13 @@ export function formatLabel(name: string) {
 
 export function formatPercentage(value: number) {
   return formatPercent(value)
+}
+
+export { getChartFontFamily }
+
+export function formatSuffix(suffix?: string) {
+  if (!suffix) return ''
+  return readDocumentLocale().startsWith('fa') && suffix === '%' ? '٪' : suffix
 }
 
 export function formatValue(value: number, precision = 0, shorten = false) {

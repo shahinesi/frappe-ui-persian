@@ -26,6 +26,44 @@ describe('experimental chart date localization', () => {
     expect(formatDate('2026-10-01', undefined, 'year')).toBe('2026')
   })
 
+  it('keeps date-only axis timestamps on the same calendar day across timezones', () => {
+    const previousTimezone = process.env.TZ
+
+    try {
+      const dateOnlyAxisTimestamp = Date.UTC(2026, 9, 1)
+      for (const timezone of ['Asia/Tehran', 'America/Los_Angeles']) {
+        process.env.TZ = timezone
+        document.documentElement.lang = 'fa-IR'
+        expect(formatDate(dateOnlyAxisTimestamp, undefined, 'day')).toBe(
+          'مهر 9, 1405',
+        )
+
+        document.documentElement.lang = 'en-US'
+        expect(formatDate(dateOnlyAxisTimestamp, undefined, 'day')).toBe(
+          'October 1, 2026',
+        )
+      }
+    } finally {
+      if (previousTimezone === undefined) delete process.env.TZ
+      else process.env.TZ = previousTimezone
+    }
+  })
+
+  it('keeps time-grain charts formatted as local instants', () => {
+    const previousTimezone = process.env.TZ
+    process.env.TZ = 'America/Los_Angeles'
+    document.documentElement.lang = 'en-US'
+
+    try {
+      expect(formatDate(Date.UTC(2026, 9, 1), undefined, 'hour')).toBe(
+        'September 30, 2026 5:00 PM',
+      )
+    } finally {
+      if (previousTimezone === undefined) delete process.env.TZ
+      else process.env.TZ = previousTimezone
+    }
+  })
+
   it('formats Persian chart values with canonical digits', () => {
     document.documentElement.lang = 'fa-IR'
 

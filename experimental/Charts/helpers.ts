@@ -68,10 +68,21 @@ const PERSIAN_DATE_FORMATS: Record<Exclude<TimeGrain, 'quarter'>, string> = {
   year: 'YYYY',
 }
 
-export function formatDate(date: string, format?: string, grain: TimeGrain = 'day') {
-  if (!date) return ''
+export function formatDate(date: string | number, format?: string, grain: TimeGrain = 'day') {
+  if (date === '' || date === null || date === undefined) return ''
 
-  const parsed = dayjs(date)
+  // ECharts supplies numeric timestamps for time axes even when the API value
+  // is a Gregorian date-only bucket (for example DATE(creation)). Keep those
+  // buckets anchored to their UTC calendar day instead of shifting them to the
+  // viewer's local day. Hour and smaller grains represent actual instants.
+  const isDateOnlyGrain = !['hour', 'minute', 'second'].includes(grain)
+  const dateValue =
+    typeof date === 'number' && isDateOnlyGrain
+      ? Number.isFinite(date)
+        ? new Date(date).toISOString().slice(0, 10)
+        : ''
+      : date
+  const parsed = dayjs(dateValue)
   if (!parsed.isValid()) return parsed.format()
 
   if (resolveCalendar('auto') === 'persian') {
@@ -124,7 +135,7 @@ export function formatDate(date: string, format?: string, grain: TimeGrain = 'da
     format = 'MMM D, YY'
   }
 
-  return dayjs(date).format(format)
+  return parsed.format(format)
 }
 
 

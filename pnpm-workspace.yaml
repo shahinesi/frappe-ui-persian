@@ -1,0 +1,5 @@
+allowBuilds:
+  cypress: false
+  esbuild: true
+  msw: false
+  vue-demi: true

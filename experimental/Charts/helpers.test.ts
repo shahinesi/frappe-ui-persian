@@ -55,19 +55,21 @@ describe('experimental chart date localization', () => {
     }
   })
 
-  it('keeps time-grain charts formatted as local instants', () => {
-    const previousTimezone = process.env.TZ
-    process.env.TZ = 'America/Los_Angeles'
-    document.documentElement.lang = 'en-US'
+  it('formats time-grain charts in the requested timezone at a day boundary', () => {
+    const utcMidnight = Date.UTC(2026, 9, 1)
 
-    try {
-      expect(formatDate(Date.UTC(2026, 9, 1), undefined, 'hour')).toBe(
-        'September 30, 2026 5:00 PM',
-      )
-    } finally {
-      if (previousTimezone === undefined) delete process.env.TZ
-      else process.env.TZ = previousTimezone
-    }
+    document.documentElement.lang = 'en-US'
+    expect(formatDate(utcMidnight, undefined, 'hour', 'Asia/Tehran')).toBe(
+      'October 1, 2026 3:00 AM',
+    )
+    expect(
+      formatDate(utcMidnight, undefined, 'hour', 'America/Los_Angeles'),
+    ).toBe('September 30, 2026 5:00 PM')
+
+    document.documentElement.lang = 'fa-IR'
+    expect(formatDate(utcMidnight, undefined, 'hour', 'Asia/Tehran')).toBe(
+      'مهر 9, 1405 03:30',
+    )
   })
 
   it('formats Persian chart values with canonical digits', () => {

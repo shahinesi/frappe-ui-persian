@@ -81,7 +81,12 @@ const PERSIAN_DATE_FORMATS: Record<Exclude<TimeGrain, 'quarter'>, string> = {
   year: 'YYYY',
 }
 
-export function formatDate(date: string | number, format?: string, grain: TimeGrain = 'day') {
+export function formatDate(
+  date: string | number,
+  format?: string,
+  grain: TimeGrain = 'day',
+  timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
+) {
   if (date === '' || date === null || date === undefined) return ''
 
   // ECharts supplies numeric timestamps for time axes even when the API value
@@ -96,12 +101,16 @@ export function formatDate(date: string | number, format?: string, grain: TimeGr
         : ''
       : date
   const parsed = dayjs(dateValue)
-  if (!parsed.isValid()) return parsed.format()
+  const localizedDate =
+    isDateOnlyGrain || !parsed.isValid() ? parsed : parsed.tz(timeZone)
+  if (!localizedDate.isValid()) return localizedDate.format()
 
   if (resolveCalendar('auto') === 'persian') {
     const locale = readDocumentLocale()
     if (grain === 'quarter') {
-      const persianDate = getPersianDateFromISO(parsed.format('YYYY-MM-DD'))
+      const persianDate = getPersianDateFromISO(
+        localizedDate.format('YYYY-MM-DD'),
+      )
       const quarter = Math.floor((persianDate.month - 1) / 3) + 1
       return `سه‌ماههٔ ${formatLocaleNumber(quarter)} ${formatLocaleNumber(
         persianDate.year,
@@ -110,7 +119,7 @@ export function formatDate(date: string | number, format?: string, grain: TimeGr
     }
 
     const formattedDate = formatPersianDate(
-      parsed.format('YYYY-MM-DD'),
+      localizedDate.format('YYYY-MM-DD'),
       locale,
       PERSIAN_DATE_FORMATS[grain],
     )
@@ -121,10 +130,10 @@ export function formatDate(date: string | number, format?: string, grain: TimeGr
       minute: '2-digit',
       numberingSystem: 'latn',
       ...(grain === 'second' ? { second: '2-digit' } : {}),
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      timeZone,
     }
     const time = new Intl.DateTimeFormat(locale, timeOptions).format(
-      parsed.toDate(),
+      localizedDate.toDate(),
     )
     return `${formattedDate} ${time}`
   }
@@ -148,7 +157,7 @@ export function formatDate(date: string | number, format?: string, grain: TimeGr
     format = 'MMM D, YY'
   }
 
-  return parsed.format(format)
+  return localizedDate.format(format)
 }
 
 

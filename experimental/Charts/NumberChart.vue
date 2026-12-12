@@ -4,7 +4,7 @@
     :class="config.delta ? 'pb-6' : 'pb-3'"
   >
     <slot name="body">
-      <div class="flex w-full flex-col">
+      <div class="number-chart-content flex w-full flex-col">
         <slot name="title">
           <span class="truncate text-sm-medium text-ink-gray-5">
             {{ config.title }}
@@ -19,7 +19,8 @@
               v-html="config.prefix"
               class="size-4 table"
             />
-            {{ formatValue(config.value, 1, true) }}{{ config.suffix }}
+            {{ formatValue(config.value, 1, true)
+            }}{{ formatSuffix(config.suffix) }}
           </div>
         </slot>
         <slot name="delta" v-bind="{ formatValue }">
@@ -41,7 +42,7 @@
             </span>
             <span>
               {{ config.deltaPrefix }}{{ formatValue(config.delta, 1, true)
-              }}{{ config.deltaSuffix }}
+              }}{{ formatSuffix(config.deltaSuffix) }}
             </span>
           </div>
         </slot>
@@ -51,8 +52,21 @@
 </template>
 
 <script setup lang="ts">
-import { formatValue } from './helpers'
+import { formatSuffix, formatValue } from './helpers'
 import { NumberChartConfig } from './types'
 
 defineProps<{ config: NumberChartConfig }>()
 </script>
+
+<style>
+[dir='rtl'] .number-chart-content > :first-child {
+  align-self: flex-start;
+  text-align: start;
+}
+
+[dir='rtl'] .number-chart-content > :nth-child(2),
+[dir='rtl'] .number-chart-content > :nth-child(3) {
+  align-self: flex-end;
+  text-align: end;
+}
+</style>

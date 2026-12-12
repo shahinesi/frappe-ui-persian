@@ -83,6 +83,8 @@ export interface PopoverSlotProps {
 
 /** What a `<Popover>` template ref exposes. */
 export interface PopoverExposed {
+  /** Stable DOM id assigned to the popover content, including before mount. */
+  contentId: string
   /** Opens the popover. No-op when it is already open. */
   open: () => void
   /** Closes the popover. No-op when it is already closed. */

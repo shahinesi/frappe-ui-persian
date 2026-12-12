@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, ref, type App } from 'vue'
 import Dialog from '../components/Dialog/Dialog.vue'
 import Popover from '../components/Popover/Popover.vue'
@@ -136,12 +136,25 @@ describe('overlays honour the host target', () => {
   it('lets a Popover portalTo prop outrank the host target', async () => {
     const host = portalElement('popover-host-portal')
     const explicit = portalElement('popover-explicit-portal')
-    const app = createApp(Popover, {
-      open: true,
-      portalTo: '#popover-explicit-portal',
-    })
+    const app = createApp(
+      defineComponent({
+        setup() {
+          return () =>
+            h(
+              Popover,
+              { open: true, portalTo: '#popover-explicit-portal' },
+              {
+                trigger: () => h('button', { type: 'button' }, 'Open'),
+                default: () => h('div', 'Popover content'),
+              },
+            )
+        },
+      }),
+    )
     app.provide(portalTargetKey, host)
     mount(app)
+    await nextTick()
+    await vi.dynamicImportSettled()
     await nextTick()
 
     expect(explicit.querySelector('[data-slot="content"]')).not.toBeNull()

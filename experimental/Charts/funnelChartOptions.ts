@@ -5,7 +5,7 @@ import {
   TITLE_BOTTOM,
   TITLE_HEIGHT,
 } from './eChartOptions'
-import { formatValue } from './helpers'
+import { formatPercentage, formatValue } from './helpers'
 import { FunnelChartConfig } from './types'
 
 export default function getFunnelChartOptions(config: FunnelChartConfig) {
@@ -66,8 +66,8 @@ export default function getFunnelChartOptions(config: FunnelChartConfig) {
             if (!config.showPercentages) {
               return value
             }
-            const percentage = Number((values[index] / total) * 100).toFixed(0)
-            return `${value} (${percentage}%)`
+            const percentage = formatPercentage((values[index] / total) * 100)
+            return `${value} (${percentage})`
           },
         },
         labelLine: { show: false },
@@ -104,12 +104,12 @@ export default function getFunnelChartOptions(config: FunnelChartConfig) {
         const value = p.value
         const percentage = total > 0 ? (value / total) * 100 : 0
         const formatted = isNaN(value) ? value : formatValue(value, 1, true)
-        const formattedPercentage = percentage.toFixed(0)
+        const formattedPercentage = formatPercentage(percentage)
         return `
           <div${dirAttr} class="flex items-center justify-between gap-5">
             <div>${p.name}</div>
             <div class="font-bold">
-              ${formatted} (${formattedPercentage}%)
+              ${formatted} (${formattedPercentage})
             </div>
           </div>
         `

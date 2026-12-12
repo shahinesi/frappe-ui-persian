@@ -362,6 +362,18 @@ describe('DateRangePicker', () => {
     )
   })
 
+  it('opens month-year selection from the range picker', () => {
+    cy.clock(Date.UTC(2026, 9, 15, 12))
+    cy.document().then((document) => {
+      document.documentElement.lang = 'en'
+      document.documentElement.dir = 'ltr'
+    })
+    cy.mount(DateRangePicker, { props: { open: true } })
+
+    cy.get('[aria-label=cycle-calendar-view]').click()
+    cy.get('[role=listbox]').should('have.length', 2)
+  })
+
   it('Gridcells onclick', () => {
     cy.mount(DateRangePicker)
     cy.get('input').dblclick()
@@ -624,13 +636,12 @@ describe('DateRangePicker', () => {
           'onUpdate:modelValue': cy.spy().as('onUpdate'),
         },
       })
-      cy.get('input').dblclick()
-      cy.get('[aria-label="2025-06-10"]').focus()
-      cy.focused().trigger('keydown', { key: 'Enter' })
-      cy.focused().trigger('keydown', { key: 'ArrowRight' })
-      cy.focused().trigger('keydown', { key: 'ArrowRight' })
-      cy.focused().trigger('keydown', { key: 'ArrowRight' })
-      cy.focused().trigger('keydown', { key: 'Enter' })
+      cy.get('input').focus().type('{downArrow}')
+      cy.focused().should('have.attr', 'data-value', '2025-06-15')
+      cy.focused().type('{leftArrow}{leftArrow}{leftArrow}{leftArrow}{leftArrow}')
+      cy.focused().should('have.attr', 'data-value', '2025-06-10')
+      cy.focused().type('{enter}')
+      cy.focused().type('{rightArrow}{rightArrow}{rightArrow}{enter}')
       cy.get('@onUpdate').should((spy: any) => {
         const last = spy.lastCall.args[0]
         expect(last).to.deep.equal(['2025-06-10', '2025-06-13'])

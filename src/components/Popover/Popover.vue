@@ -20,6 +20,7 @@
     <PopoverPortal :to="portalTarget">
       <PopoverContent
         ref="contentRef"
+        :id="contentId"
         data-slot="content"
         class="z-[100]"
         :side="side"
@@ -62,6 +63,7 @@ import {
 } from 'reka-ui'
 import PopoverPanel from '../shared/popover/PopoverPanel.vue'
 import { usePortalTarget } from '../../composables/usePortalTarget'
+import { useId } from '../../utils/useId'
 import type { PopoverEmits, PopoverProps, PopoverSlotProps } from './types'
 
 defineOptions({
@@ -92,6 +94,7 @@ const uncontrolledOpen = ref(false)
 // reka's PopoverTrigger, exposes the trigger DOM node via `$el`.
 const triggerRef = ref<{ $el: Element } | null>(null)
 const contentRef = ref<{ $el: Element } | null>(null)
+const contentId = useId()
 
 const isOpen = computed<boolean>({
   get: () => (controlled.value ? Boolean(props.open) : uncontrolledOpen.value),
@@ -139,6 +142,7 @@ function setOpen(value: boolean) {
 }
 
 defineExpose({
+  contentId,
   /** Opens the popover. Does nothing when it is already open. */
   open,
   /** Closes the popover. Does nothing when it is already closed. */

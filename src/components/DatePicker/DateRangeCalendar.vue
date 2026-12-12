@@ -271,7 +271,7 @@ function seedFocus(): void {
 }
 
 watch(
-  () => [rangeKey(model.value), props.calendar, locale.value] as const,
+  [() => rangeKey(model.value), () => props.calendar, () => locale.value],
   ([key]) => {
     if (key === ownKey) {
       ownKey = null

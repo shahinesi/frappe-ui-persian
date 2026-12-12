@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch, watchEffect } from 'vue'
 import Popover from '../../Popover/Popover.vue'
 import { TextInput } from '../../TextInput'
 import { useReactiveSlots } from '../../../composables/useReactiveSlots'
@@ -118,6 +118,18 @@ const popoverRef = ref<PopoverExposed | null>(null)
 // id on the `role="dialog"` element it renders, so read that one instead of
 // wrapping the caller's content in a node of our own.
 const panelId = ref<string>()
+
+// Popover content is lazy and teleported. Use its stable id so both a
+// user-opened picker and a picker mounted with `open=true` point aria-controls
+// at the real panel as soon as it mounts.
+watchEffect(() => {
+  if (!open.value) {
+    panelId.value = undefined
+    return
+  }
+  const contentId = popoverRef.value?.contentId
+  if (contentId) panelId.value = contentId
+})
 
 // Anchor to the `<input>` itself. Anchoring to the whole labelled field would
 // put the panel below the description.
@@ -183,9 +195,6 @@ const hasCustomTrigger = computed(() => !!slots.trigger)
 // focus would take it from wherever the page put it.
 function onOpened(moveFocus = true) {
   emit('open')
-  nextTick(() => {
-    panelId.value = popoverRef.value?.contentEl?.id || undefined
-  })
   // Custom triggers (e.g. a button) have no typing context — once the
   // popover is open the user wants to interact with the content. Signal
   // the parent to move focus there. The default `TextInput` trigger
